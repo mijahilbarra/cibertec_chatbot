@@ -4,22 +4,22 @@
  * Thin controller layer that:
  * 1. Receives webhook events from Meta's WhatsApp API
  * 2. Parses and validates the payload
- * 3. Delegates message processing to the conversation processor
+ * 3. Delegates message processing to the message processor
  * 4. Acknowledges receipt to Meta
  * 
  * Architecture:
- * - Types: /types/whatsapp.ts
+ * - Types: /services/whatsapp/ (API types), /types/ (domain types)
  * - Parser: /utils/parser.ts
- * - Processor: /conversation/processor.ts
- * - Handlers: /conversation/handlers.ts
- * - State: /conversation/state.ts
- * - Database: /services/firestore.ts
+ * - Processor: /processes/message-processor.ts
+ * - Processes: /processes/* (business workflows)
+ * - State: /processes/state-manager.ts
+ * - Entities: /entities/* (domain services)
  */
 
 import type { Request } from "firebase-functions/v2/https";
 import type { Response } from "express";
 import { parseWhatsAppMessage } from "../utils/parser";
-import { processMessage } from "../conversation/processor";
+import { processMessage } from "../processes/message-processor";
 
 /**
  * Handles incoming WhatsApp messages (POST request).

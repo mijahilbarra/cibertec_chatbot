@@ -3,7 +3,7 @@
  * Extracts structured data from raw WhatsApp webhook payloads
  */
 
-import type { IncomingMessage, InteractiveReply } from "../types/whatsapp";
+import type { IncomingMessage, InteractiveReply } from "../services/whatsapp";
 
 /**
  * Parses a raw WhatsApp message object into a structured format.

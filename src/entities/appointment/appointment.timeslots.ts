@@ -1,6 +1,6 @@
 /**
  * Time Slot Configuration for Appointment Scheduling
- * Defines available time slots grouped by period of the day
+ * Domain logic for appointment time slots
  */
 
 export interface TimeSlotConfig {

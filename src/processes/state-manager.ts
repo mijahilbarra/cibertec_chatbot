@@ -3,17 +3,9 @@
  * Determines the current state of a user's conversation
  */
 
-import { ConversationState } from "../types/whatsapp";
-import { getOrCreateUser } from "../services/firestore";
-
-/**
- * Temporary in-memory store for users awaiting registration.
- * Key: phone number, Value: suggested name from WhatsApp
- * 
- * Note: In production, consider using Redis or Firestore for persistence
- * across function cold starts.
- */
-export const pendingRegistrations = new Map<string, string>();
+import { ConversationState } from "../types";
+import { getOrCreateUser } from "../entities/user";
+import { pendingRegistrations } from "./user-registration";
 
 /**
  * Get user's conversation state based on DB and memory state

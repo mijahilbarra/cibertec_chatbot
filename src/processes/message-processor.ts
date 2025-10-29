@@ -3,17 +3,20 @@
  * Orchestrates message handling based on conversation state
  */
 
-import type { IncomingMessage, ButtonConfig } from "../types/whatsapp";
-import { ConversationState } from "../types/whatsapp";
-import { saveChatMessage, updateUserLastInteraction } from "../services/firestore";
+import type { IncomingMessage, ButtonConfig } from "../services/whatsapp";
+import { ConversationState } from "../types";
+import { saveChatMessage } from "../entities/chat";
+import { updateUserLastInteraction } from "../entities/user";
 import { sendWhatsappTextMessage, sendInteractiveButtonMessage } from "../services/whatsapp";
-import { getConversationState } from "./state";
+import { getConversationState } from "./state-manager";
+import { handleNewUser, handleNameResponse } from "./user-registration";
+import { getMainMenuButtons, handleRegisteredUser } from "./main-menu";
+import { handleSchedulingFlow, handleSchedulingRequest } from "./appointment-scheduling";
 import { 
-  handleNewUser, 
-  handleNameResponse, 
-  handleRegisteredUser,
-  getMainMenuButtons 
-} from "./handlers";
+  handleCancelAppointmentRequest,
+  handleCancelAppointmentConfirm,
+  handleViewAppointment 
+} from "./appointment-cancellation";
 
 /**
  * Main message processing logic with state-based routing
@@ -172,7 +175,16 @@ async function routeMessageByState(
     case ConversationState.REGISTERED:
       // User exists - proceed with normal bot logic
       await updateUserLastInteraction(phone);
-      return handleRegisteredUser(phone, messageText, buttonId);
+      return handleRegisteredUser(
+        phone, 
+        messageText, 
+        buttonId,
+        handleSchedulingFlow,
+        handleCancelAppointmentConfirm,
+        handleViewAppointment,
+        handleCancelAppointmentRequest,
+        handleSchedulingRequest
+      );
 
     default:
       // Fallback - treat as new user

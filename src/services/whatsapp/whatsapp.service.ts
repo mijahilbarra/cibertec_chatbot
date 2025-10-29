@@ -1,4 +1,9 @@
-import type { ButtonConfig, ListSectionConfig } from "../types/whatsapp";
+/**
+ * WhatsApp Business API Service
+ * Handles communication with WhatsApp Business API
+ */
+
+import type { ButtonConfig, ListSectionConfig } from "./whatsapp.types";
 
 export async function sendWhatsappTextMessage(
   recipientPhoneNumberE164: string,
@@ -216,5 +221,4 @@ export async function sendInteractiveListMessage(
 
   return response.json();
 }
-
 

@@ -1,0 +1,126 @@
+# Cibertec Chatbot - Development Rules
+
+## Documentation Requirements
+
+### Before Making Changes
+- **ALWAYS** read `architecture-diagram.md` before modifying any code to understand the system architecture and relationships
+- Review the relevant layer (Config, Types, Services, Processes, Handlers, Utils) to understand dependencies
+- Check the data flow diagram to understand how changes will impact the message processing pipeline
+
+### After Making Changes
+- **ALWAYS** update `architecture-diagram.md` to reflect:
+  - New classes, interfaces, or enums in the Mermaid diagram
+  - New relationships or dependencies
+  - Modified data flows or sequence diagrams
+  - Changes to the database schema
+  - Updates to the architecture overview sections
+
+## Architecture Principles
+
+### Feature Slice Architecture (Entity-Based)
+- Organize code by domain/entity rather than technical layers
+- Each entity encapsulates its types and services together
+
+**Architecture Layers:**
+  1. Config Layer (`src/config/`)
+     - `firebase-admin.ts` - Firebase initialization
+     - `secrets.ts` - Environment variables and API keys
+  2. Entities Layer (`src/entities/`) - Feature Slices (Domain Models)
+     - `user/` - User entity
+       - `user.types.ts` - User type definitions
+       - `user.service.ts` - User operations
+       - `index.ts` - Barrel export
+     - `chat/` - Chat entity
+       - `chat.types.ts` - Chat/message type definitions
+       - `chat.service.ts` - Chat history operations
+       - `index.ts` - Barrel export
+     - `appointment/` - Appointment entity
+       - `appointment.types.ts` - Appointment type definitions
+       - `appointment.service.ts` - Appointment operations
+       - `appointment.timeslots.ts` - Time slot configuration and utilities
+       - `index.ts` - Barrel export
+     - `index.ts` - Central barrel export for all entities
+  3. Types Layer (`src/types/`) - Domain types only
+     - `conversation.ts` - Conversation state and scheduling context
+     - `index.ts` - Barrel export
+  4. Services Layer (`src/services/`) - External API integrations
+     - `whatsapp/` - WhatsApp Business API integration
+       - `whatsapp.types.ts` - WhatsApp API types
+       - `whatsapp.service.ts` - WhatsApp API functions
+       - `index.ts` - Barrel export
+     - `gemini.ts` - AI/NLP operations
+     - `index.ts` - Barrel export
+  5. Processes Layer (`src/processes/`) - Business Workflows
+     - `user-registration/` - User onboarding process
+     - `appointment-scheduling/` - Appointment booking workflow
+     - `appointment-cancellation/` - Appointment cancellation workflow
+     - `walk-in/` - Immediate appointment requests
+     - `agent-request/` - Human agent handoff
+     - `main-menu/` - Main menu and registered user routing
+     - `message-processor.ts` - Message orchestration
+     - `state-manager.ts` - Conversation state management
+  6. Handlers Layer (`src/handlers/`)
+  7. Utils Layer (`src/utils/`)
+
+### Dependency Rules
+- **Entities** are self-contained: types + services + domain logic live together
+- Entities can depend on other entities (e.g., Chat depends on User)
+- **Processes** orchestrate business workflows using entities
+- Processes use entities, not vice versa
+- **External services** (WhatsApp, Gemini) are isolated from business logic
+- WhatsApp types live with WhatsApp service (not in shared types)
+- Business logic belongs in Process Handlers
+- Use barrel files (`index.ts`) for clean imports
+
+## Code Standards
+
+### TypeScript
+- Always use TypeScript with strict typing
+- Define types within their respective modules:
+  - User types → `src/entities/user/user.types.ts`
+  - Chat types → `src/entities/chat/chat.types.ts`
+  - Appointment types → `src/entities/appointment/appointment.types.ts`
+  - WhatsApp API types → `src/services/whatsapp/whatsapp.types.ts`
+  - Domain conversation types → `src/types/conversation.ts`
+- Use async/await for asynchronous operations
+- Handle errors gracefully with try-catch blocks
+- Import from barrel exports:
+  - `import { ChatbotUser, getOrCreateUser } from '../entities/user'`
+  - `import { IncomingMessage, ButtonConfig } from '../services/whatsapp'`
+  - `import { ConversationState, SchedulingContext } from '../types'`
+
+### Firebase Functions & Services
+- Keep functions lightweight and focused
+- Use environment variables for secrets (never hardcode)
+- Log important events for debugging
+- Return appropriate HTTP status codes
+- Entity organization:
+  - User operations → `entities/user/user.service.ts`
+  - Chat operations → `entities/chat/chat.service.ts`
+  - Appointment operations → `entities/appointment/appointment.service.ts`
+  - Appointment timeslots → `entities/appointment/appointment.timeslots.ts`
+- External service integration:
+  - WhatsApp API → `services/whatsapp/whatsapp.service.ts`
+  - Gemini AI → `services/gemini.ts`
+- Each service function should have a single, clear responsibility
+
+### Process Management
+- Follow the ConversationState enum for user flows
+- Each process is self-contained in its own folder
+- Processes communicate through the message processor
+- Store temporary context in-memory (e.g., `schedulingContexts` Map)
+- Persist user data and appointments in Firestore via entities
+- Clean up temporary state after process completion
+
+## Testing Considerations
+- Test each conversation state independently
+- Verify WhatsApp message formatting
+- Validate date/time parsing with various inputs
+- Test appointment availability logic
+
+## General Guidelines
+- Write clear, descriptive comments for complex logic
+- Use meaningful variable and function names
+- Keep functions small and single-purpose
+- Follow existing code patterns and conventions
+- **NEVER** create summary files, recap files, or additional documentation files (e.g., REFACTORING_SUMMARY.md, CHANGES.md) unless explicitly requested by the user
